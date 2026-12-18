@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>交通安全大挑戰</title>
+<meta name="claude:search" content="交通安全選擇題闖關遊戲，適合在平板上點選作答。先選低、中、高年級與題數，再一題一題作答，答對可以擲骰子拿加分，連對3題以上擲兩顆，畫面上的小巴士會沿著道路前進。結束後顯示星星、分數與錯題回顧，可只練錯題。題目涵蓋遊覽車安全口訣12345、交通安全五大守則與五大運動。另有「交通大富翁」分組模式，配合實體大富翁地墊使用：每回合兩組對戰，先答題，答對的組擲骰子在地墊上走格子，再依機會、超級大冒險、PK大挑戰、命運格加分或抽卡。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd23f,#17283a);--ink:light-dark(#1d1b16,#f5f2ea);--card:light-dark(#fffdf6,#22384e);--line:light-dark(#1d1b16,#0d1620);--road:#3b4048;--red:#e63946;--ok:#22924a;--soft:light-dark(#fff3c4,#2c465f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2{margin:0;line-height:1.1;font-weight:900}
+button{font:inherit;color:inherit;cursor:pointer;border:3px solid var(--line);border-radius:18px;background:var(--card);min-height:56px;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--red);outline-offset:3px}
+.wrap{max-width:960px;margin:0 auto;padding:16px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.scene{background:linear-gradient(light-dark(#8fd3ff,#0e1a28) 0 62%,var(--road) 62%);border-bottom:6px solid var(--line);position:relative;overflow:hidden}
+.scene svg{display:block;width:100%;height:auto;max-height:42vh}
+.hero{text-align:center;padding:22px 16px 6px}
+.hero h1{font-size:clamp(36px,6vw,52px)}
+.hero p{margin:8px 0 0;font-size:18px}
+.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+.pick button{padding:16px 10px;text-align:center;box-shadow:0 6px 0 var(--line)}
+.pick button b{display:block;font-size:26px;font-weight:900}
+.pick button span{font-size:15px}
+.pick button.on{background:var(--red);color:#fff;transform:translateY(3px);box-shadow:0 3px 0 var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;margin-top:18px}
+.seg button{padding:0 22px;font-weight:700}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.go{background:var(--ok);color:#fff;font-size:26px;font-weight:900;padding:0 48px;min-height:72px;box-shadow:0 6px 0 var(--line)}
+.go:active{transform:translateY(4px);box-shadow:0 2px 0 var(--line)}
+.best{font-size:15px;text-align:center;margin-top:12px}
+.note{font-size:14px;text-align:center;margin:14px 0 4px;opacity:.8}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:20px}
+.mode{background:var(--card);border:4px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 6px 0 var(--line);text-align:center}
+.mode h2{font-size:30px}.mode p{margin:6px 0 0}
+.tc{font-size:30px;min-width:44px}
+.blue{background:#0a8fd8!important;color:#fff}
+.rules{text-align:start;margin-top:12px;font-size:15px}
+.rules summary{font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.rules ul{margin:0;padding-inline-start:20px}
+@media(max-width:560px){.pick{grid-template-columns:1fr}}
+@media(max-width:720px){.modes{grid-template-columns:1fr}}
+</style>
+<section id="home">
+  <div class="scene">
+    <svg viewBox="0 0 800 300" role="img" aria-label="小巴士開過斑馬線，旁邊是紅綠燈">
+      <circle cx="680" cy="60" r="34" fill="#ffe27a"/>
+      <g fill="#fff" opacity=".9"><ellipse cx="160" cy="70" rx="60" ry="20"/><ellipse cx="200" cy="58" rx="40" ry="18"/><ellipse cx="470" cy="92" rx="50" ry="15"/></g>
+      <g fill="#fff"><rect x="420" y="190" width="18" height="110"/><rect x="452" y="190" width="18" height="110"/><rect x="484" y="190" width="18" height="110"/><rect x="516" y="190" width="18" height="110"/><rect x="548" y="190" width="18" height="110"/></g>
+      <g fill="#ffd23f"><rect x="0" y="240" width="60" height="8"/><rect x="100" y="240" width="60" height="8"/><rect x="200" y="240" width="60" height="8"/><rect x="300" y="240" width="60" height="8"/><rect x="640" y="240" width="60" height="8"/><rect x="740" y="240" width="60" height="8"/></g>
+      <g transform="translate(620 40)">
+        <rect x="26" y="90" width="12" height="96" fill="#555"/>
+        <rect x="6" y="0" width="52" height="100" rx="12" fill="#222" stroke="#111" stroke-width="3"/>
+        <circle cx="32" cy="20" r="12" fill="#5a1d1d"/><circle cx="32" cy="50" r="12" fill="#5a4a1d"/><circle cx="32" cy="80" r="12" fill="#3dff7a"/>
+      </g>
+      <g id="heroBus" transform="translate(150 150)">
+        <rect x="0" y="0" width="220" height="90" rx="16" fill="#ffc300" stroke="#1d1b16" stroke-width="5"/>
+        <rect x="14" y="14" width="40" height="34" rx="6" fill="#bfe6ff" stroke="#1d1b16" stroke-width="3"/>
+        <rect x="62" y="14" width="40" height="34" rx="6" fill="#bfe6ff" stroke="#1d1b16" stroke-width="3"/>
+        <rect x="110" y="14" width="40" height="34" rx="6" fill="#bfe6ff" stroke="#1d1b16" stroke-width="3"/>
+        <rect x="160" y="14" width="46" height="62" rx="6" fill="#bfe6ff" stroke="#1d1b16" stroke-width="3"/>
+        <rect x="0" y="58" width="160" height="10" fill="#e63946"/>
+        <circle cx="50" cy="92" r="18" fill="#222" stroke="#1d1b16" stroke-width="4"/><circle cx="50" cy="92" r="7" fill="#ccc"/>
+        <circle cx="170" cy="92" r="18" fill="#222" stroke="#1d1b16" stroke-width="4"/><circle cx="170" cy="92" r="7" fill="#ccc"/>
+      </g>
+    </svg>
+  </div>
+  <div class="wrap">
+    <div class="hero">
+      <h1>交通安全大挑戰</h1>
+      <p>先選年段，再選要個人闖關，還是配合地墊玩交通大富翁。</p>
+    </div>
+    <div class="pick" id="grades">
+      <button data-g="low" class="on"><b>低年級</b><span>一、二年級・3選1</span></button>
+      <button data-g="mid"><b>中年級</b><span>三、四年級・4選1</span></button>
+      <button data-g="high"><b>高年級</b><span>五、六年級・情境題</span></button>
+    </div>
+    <div class="modes">
+      <div class="mode">
+        <h2>個人闖關</h2>
+        <p>一人一台平板，答對擲骰子拿加分。</p>
+        <div class="row seg" id="counts">
+          <button data-n="10" class="on">10 題</button>
+          <button data-n="20">20 題</button>
+        </div>
+        <div class="row"><button class="go" id="start">出發！</button></div>
+        <div class="best" id="best"></div>
+      </div>
+      <div class="mode">
+        <h2>交通大富翁</h2>
+        <p>配合大富翁地墊，每回合兩組對戰：老師決定哪組先答，答對才能擲骰子。</p>
+        <div class="row"><span>組數</span><button class="icon" id="tminus" aria-label="減少組數">－</button><b class="tc" id="tcount">6</b><button class="icon" id="tplus" aria-label="增加組數">＋</button></div>
+        <div class="row"><button class="go blue" id="mstart">開始大富翁</button><button class="icon hide" id="mresume">繼續上一局</button></div>
+        <details class="rules"><summary>格子規則</summary>
+          <ul>
+            <li>每回合兩組上場，老師出題後決定哪一組先答。答錯就換另一組作答；答對的組擲骰子走格子，兩組都答錯就換下一回合。</li>
+            <li><b>機會</b>：抽機會卡，依卡片加分或前進。</li>
+            <li><b>超級大冒險（紅）</b>：抽大冒險卡，全組完成任務得 200 分。</li>
+            <li><b>PK大挑戰（藍）</b>：兩組各自選好答案再公布，答對的組得 200 分；兩組都答對由老師決定。</li>
+            <li><b>命運（白）</b>：抽命運卡，依卡片加減分或前進、後退。</li>
+          </ul>
+        </details>
+      </div>
+    </div>
+    <p class="note">題目依據遊覽車安全口訣「12345」、交通安全五大守則與五大運動。每次題目與選項順序都會打亂。</p>
+  </div>
+</section>
+
+<style>
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bar .tag{background:var(--ink);color:var(--bg);border-radius:999px;padding:6px 14px;font-weight:700;font-size:15px}
+.bar .sp{flex:1}
+.stat{font-weight:900;font-size:22px}
+.stat small{font-size:14px;font-weight:500;margin-inline-end:4px}
+.icon{min-height:44px;min-width:44px;padding:0 12px;border-width:2px;border-radius:12px;font-size:15px}
+.track{position:relative;height:64px;margin:14px 0 6px;background:var(--road);border:3px solid var(--line);border-radius:14px;overflow:hidden}
+.track::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:4px dashed #ffd23f;transform:translateY(-50%)}
+.dots{position:absolute;inset:auto 56px 6px 20px;display:flex;justify-content:space-between}
+.dots i{width:10px;height:10px;border-radius:50%;background:#6b717b}
+.dots i.y{background:#3dff7a}.dots i.n{background:var(--red)}
+.flag{position:absolute;right:8px;top:8px;font-weight:900;color:#fff;font-size:14px;background:var(--red);padding:2px 8px;border-radius:6px}
+.mini{position:absolute;top:8px;left:6px;width:64px;transition:left .6s ease}
+.qcard{background:var(--card);border:4px solid var(--line);border-radius:24px;padding:22px;box-shadow:0 8px 0 var(--line);margin-top:10px}
+.qn{font-size:15px;font-weight:700;opacity:.75}
+.qt{font-size:clamp(22px,3.2vw,30px);font-weight:700;line-height:1.4;margin:6px 0 18px}
+.qt b{color:var(--red);text-decoration:underline;text-underline-offset:4px}
+.big .qt{font-size:clamp(26px,3.8vw,34px)}
+.opts{display:grid;gap:12px}
+.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.opts button{text-align:start;padding:14px 18px;font-size:clamp(18px,2.4vw,22px);font-weight:500;display:flex;gap:14px;align-items:center;min-height:72px;background:var(--soft)}
+.big .opts button{font-size:clamp(21px,2.8vw,26px);min-height:84px}
+.opts button em{font-style:normal;flex:none;width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:900;font-size:18px}
+.opts button.ok{background:var(--ok);color:#fff}
+.opts button.ok em{background:#fff;color:var(--ok)}
+.opts button.bad{background:var(--red);color:#fff;animation:shake .4s}
+.opts button.bad em{background:#fff;color:var(--red)}
+.opts button:disabled{cursor:default}
+.opts button.dim{opacity:.45}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.fb{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:18px;padding:14px 18px;border-radius:18px;border:3px solid var(--line);font-size:20px;font-weight:700}
+.fb.y{background:#d9f7e2;color:#0f4d26}.fb.n{background:#ffe0e2;color:#7a1219}
+.fb span{flex:1;min-width:200px}
+.fb button{background:var(--ink);color:var(--bg);font-weight:900;padding:0 28px;font-size:20px}
+.dz{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.dz .roll{background:var(--red);color:#fff;font-weight:900;font-size:22px;padding:0 26px;min-height:64px;box-shadow:0 5px 0 var(--line)}
+.dz .roll:active{transform:translateY(3px);box-shadow:0 2px 0 var(--line)}
+.die{width:64px;height:64px;background:#fff;border:3px solid var(--line);border-radius:14px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:7px;box-shadow:0 4px 0 var(--line)}
+.die i{width:12px;height:12px;border-radius:50%;place-self:center;background:transparent}
+.die i.p{background:#1d1b16}.die.one i.p{background:var(--red);width:16px;height:16px}
+.die.spin{animation:spin .25s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pop{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);font-size:44px;font-weight:900;color:#fff;-webkit-text-stroke:2px var(--line);pointer-events:none;animation:pop .8s forwards}
+@keyframes pop{from{opacity:1;transform:translate(-50%,-30%) scale(.7)}to{opacity:0;transform:translate(-50%,-110%) scale(1.2)}}
+@media(max-width:600px){.opts.two{grid-template-columns:1fr}}
+</style>
+<section id="play" class="hide">
+  <div class="wrap">
+    <div class="bar">
+      <span class="tag" id="pg"></span>
+      <span class="sp"></span>
+      <span class="stat"><small>分數</small><span id="sc">0</span></span>
+      <span class="stat"><small>連對</small><span id="st">0</span></span>
+      <button class="icon" id="snd" aria-pressed="true">音效 開</button>
+      <button class="icon" id="quit">離開</button>
+    </div>
+    <div class="track" aria-hidden="true">
+      <div class="dots" id="dots"></div>
+      <span class="flag">終點</span>
+      <svg class="mini" id="mini" viewBox="0 0 120 56"><rect x="2" y="2" width="112" height="40" rx="9" fill="#ffc300" stroke="#1d1b16" stroke-width="4"/><rect x="10" y="9" width="20" height="15" rx="3" fill="#bfe6ff"/><rect x="36" y="9" width="20" height="15" rx="3" fill="#bfe6ff"/><rect x="62" y="9" width="20" height="15" rx="3" fill="#bfe6ff"/><rect x="88" y="9" width="20" height="26" rx="3" fill="#bfe6ff"/><circle cx="28" cy="44" r="9" fill="#222"/><circle cx="90" cy="44" r="9" fill="#222"/></svg>
+    </div>
+    <div class="qcard" id="qc">
+      <div class="qn" id="qn"></div>
+      <div class="qt" id="qt"></div>
+      <div class="opts" id="op"></div>
+      <div class="fb hide" id="fb"><span id="fbt"></span><div class="dz hide" id="dz"></div><button id="next">下一題</button></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.res{text-align:center;padding-top:24px}
+.stars{display:flex;justify-content:center;gap:10px;margin:14px 0}
+.stars svg{width:clamp(64px,12vw,96px);height:auto}
+.res h2{font-size:clamp(32px,5vw,46px)}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+.nums div{background:var(--card);border:3px solid var(--line);border-radius:18px;padding:12px}
+.nums b{display:block;font-size:34px;font-weight:900;line-height:1.1}
+.nums span{font-size:15px}
+.rv{text-align:start;background:var(--card);border:3px solid var(--line);border-radius:18px;padding:6px 18px;margin-top:16px}
+.rv h3{margin:12px 0 4px;font-size:20px}
+.rv ol{padding-inline-start:22px;margin:6px 0 12px}
+.rv li{margin:10px 0}
+.rv .a{color:var(--ok);font-weight:700}
+.rv .x{color:var(--red)}
+.res .row button{padding:0 24px;font-weight:700;box-shadow:0 5px 0 var(--line)}
+@media(max-width:600px){.nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section id="end" class="hide">
+  <div class="wrap res">
+    <h2 id="rt"></h2>
+    <div class="stars" id="stars"></div>
+    <div class="nums">
+      <div><b id="rs">0</b><span>總分</span></div>
+      <div><b id="rc">0</b><span>答對題數</span></div>
+      <div><b id="rm">0</b><span>最多連對</span></div>
+      <div><b id="rd">0</b><span>骰子總點數</span></div>
+    </div>
+    <div class="row">
+      <button class="go" id="again">再玩一次</button>
+      <button id="redo">只練錯題</button>
+      <button id="home2">換年段</button>
+    </div>
+    <div class="rv" id="rv"></div>
+  </div>
+</section>
+
+<style>
+.teams{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.tm{min-height:58px;padding:4px 14px;border-width:3px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;position:relative}
+.tm b{font-size:15px}.tm span{font-size:22px;font-weight:900}
+.tm.on{background:var(--red);color:#fff;transform:translateY(-3px);box-shadow:0 4px 0 var(--line)}
+.tm.pa{border-color:var(--red)}.tm.pb{border-color:#0a8fd8}.tm.pb.on{background:#0a8fd8}
+.tm.pb em{background:#0a8fd8}.tm.pa em{background:var(--red)}
+.ca{color:var(--red)}.cb{color:#0a8fd8}
+.vs button.on{background:var(--ink);color:var(--bg)}
+.pick2{max-width:640px;margin:16px auto 0}
+.tm em{position:absolute;top:-9px;right:-6px;background:#0a8fd8;color:#fff;font-style:normal;font-size:12px;padding:0 6px;border-radius:8px}
+#adj{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;background:var(--card);border:3px solid var(--line);border-radius:14px;padding:8px 12px;font-weight:700}
+#adj button{min-height:48px;padding:0 16px}
+.stage{background:var(--card);border:4px solid var(--line);border-radius:24px;padding:22px;box-shadow:0 8px 0 var(--line);margin-top:16px;text-align:center;perspective:900px}
+.who{font-size:clamp(30px,5vw,44px);font-weight:900;line-height:1.15}
+.big{font-size:22px;font-weight:700;margin:8px 0 16px}
+.hint{font-size:17px;margin:4px 0 12px;opacity:.85}
+.stage .die{width:110px;height:110px;padding:12px;border-radius:22px;margin:18px auto}
+.stage .die i{width:20px;height:20px}.stage .die.one i.p{width:26px;height:26px}
+.stage .go{margin-top:6px}
+.red{background:var(--red)!important;color:#fff}
+.sqs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.sq{min-height:120px;font-size:26px;font-weight:900;line-height:1.15;box-shadow:0 5px 0 var(--line)}
+.sq.adv{background:#e60012;color:#fff}.sq.pk{background:#0a8fd8;color:#fff}.sq.fate{background:#fff;color:#e60012}.sq.num{background:#ffd800;color:#1d1b16}
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
+.chips button{background:#ffd800;color:#1d1b16;font-size:26px;font-weight:900;padding:0 20px;min-height:64px;font-family:Georgia,"Times New Roman",serif}
+.vs,.judge{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:12px}
+.vs button{padding:0 20px;font-size:20px;font-weight:700;min-height:64px}
+.judge button{padding:0 22px;font-size:20px;font-weight:900;min-height:68px;box-shadow:0 4px 0 var(--line)}
+.judge .ja{background:var(--red);color:#fff}.judge .jb{background:#0a8fd8;color:#fff}.judge .jy{background:var(--ok);color:#fff}
+.stage .opts{text-align:start}
+.stage .fb{justify-content:center}
+.pkp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.pkc{border:4px solid var(--red);border-radius:18px;padding:12px}.pkc.b{border-color:#0a8fd8}
+.pkc b{font-size:24px;display:block;margin-bottom:8px}.pkc p{font-size:20px;font-weight:700;margin:6px 0}
+.pkc .y{color:var(--ok)}.pkc .n{color:var(--red)}.pkc button{padding:0 18px}
+.nums3{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.nums3 button{width:64px;height:64px;padding:0;font-size:26px;font-weight:900}
+.card{max-width:640px;margin:6px auto 0;border:4px solid var(--line);border-radius:22px;padding:26px 22px;box-shadow:0 8px 0 var(--line);animation:flip .5s}
+.card small{display:block;font-size:20px;font-weight:900;margin-bottom:8px}
+.card p{font-size:clamp(24px,3.4vw,32px);font-weight:700;margin:0;line-height:1.4}
+.card.chance{background:#ffd800;color:#1d1b16}.card.chance .eff{color:#b3000d}
+.card.adv{background:#e60012;color:#fff}.card.fate{background:#fff;color:#1d1b16}.card.fate small{color:#e60012}
+.eff{margin-top:14px;font-size:24px;font-weight:900;color:#e60012}
+@keyframes flip{from{transform:rotateY(90deg)}to{transform:none}}
+@media(max-width:600px){.sqs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section id="mono" class="hide">
+  <div class="wrap">
+    <div class="bar">
+      <span class="tag" id="mg"></span>
+      <span class="sp"></span>
+      <button class="icon" id="msnd">音效 開</button>
+      <button class="icon" id="mhome">回首頁</button>
+      <button class="icon" id="mend">結束遊戲</button>
+    </div>
+    <div class="teams" id="teams"></div>
+    <div id="adj" class="hide"></div>
+    <div class="stage" id="stage"></div>
+  </div>
+</section>
+
+<style>
+.rank{display:grid;gap:10px;max-width:640px;margin:18px auto}
+.rank div{display:flex;align-items:center;gap:14px;background:var(--card);border:3px solid var(--line);border-radius:16px;padding:10px 16px;font-size:20px;font-weight:700}
+.rank div b{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg);font-size:22px;flex:none}
+.rank div.p1{font-size:26px;background:#ffd800;color:#1d1b16}.rank div.p1 b{background:var(--red);color:#fff}
+.rank span{flex:1;text-align:start}
+.rank strong{font-size:28px}
+</style>
+<section id="mres" class="hide">
+  <div class="wrap res">
+    <h2>交通大富翁 最終排名</h2>
+    <div class="rank" id="rank"></div>
+    <div class="row"><button class="go" id="mback">回首頁</button></div>
+  </div>
+</section>
+
+<script>
+{
+const D={
+low:[
+["坐遊覽車的時候，要記得做什麼？",["站起來走來走去","繫好安全帶","把頭伸出窗外"],2],
+["遊覽車安全口訣「12345」的「1」代表什麼？",["1條安全帶","1位司機","1扇門"],1],
+["遊覽車上應該有幾支滅火器？",["1支","5支","2支"],3],
+["遊覽車上的滅火器放在哪裡？",["車子前面和後面各1支","全部放在司機座位旁","放在行李箱裡"],1],
+["遊覽車上應該有幾支車窗擊破器？",["2支","3支","10支"],2],
+["要破窗逃生時，擊破器要敲車窗的哪裡？",["正中間","隨便敲","4個角落"],3],
+["遊覽車有幾個逃生出口？",["5個","1個","3個"],1],
+["下列哪一個是遊覽車的逃生出口？",["冷氣出風口","車頂逃生天窗","行李箱"],2],
+["過馬路前，應該怎麼做？",["低頭快快跑過去","從停著的車子中間鑽出去","看清楚來車，也讓駕駛看得到我"],3],
+["晚上出門走路，穿什麼衣服比較安全？",["淺色或有反光條的衣服","全身黑色的衣服","戴帽子把臉遮起來"],1],
+["走到路口看到紅燈，要怎麼做？",["趕快跑過去","停下來等綠燈","看看沒車就走"],2],
+["排隊走路的時候，怎麼做最安全？",["推前面的同學","跑來跑去","和前面的人保持一點距離"],3],
+["下列哪一件事在路上<b>不可以</b>做？",["在馬路上追逐玩耍","走在人行道上","牽著大人的手"],1],
+["下公車的時候，可以對司機說什麼？",["什麼都不說","謝謝","快一點"],2],
+["汽車停下來讓我們先過馬路，我們可以怎麼做？",["假裝沒看到","在馬路上慢慢玩","揮揮手或點點頭說謝謝"],3],
+["看到老奶奶要過馬路，可以怎麼做？",["請大人一起陪她安全過馬路","在旁邊笑她","催她走快一點"],1],
+["坐車的時候，怎麼做是對的？",["在車上大聲吵鬧","不吵鬧，讓司機專心開車","一直拉司機的衣服"],2],
+["爸爸停車時讓「車頭朝外」，有什麼好處？",["車子比較漂亮","比較好洗車","開走時不用倒車，比較不會撞到人"],3],
+["走路時，哪一個做法可以保護自己？",["注意來車，不邊走邊玩手機","邊走邊玩手機","戴耳機聽很大聲的音樂"],1],
+["排隊上車時，下列哪一個是好行為？",["插隊","不推擠，讓大家都安全","把書包丟在走道上"],2]],
+mid:[
+["遊覽車安全口訣「12345」的「2」代表什麼？",["2條安全帶","2支滅火器","2位司機","2扇車門"],2],
+["檢查遊覽車上的滅火器，除了數量，還要注意什麼？",["滅火器的顏色","越重越好","功能正常、沒有超過時效","要放在座位底下"],3],
+["口訣「12345」的「3」代表什麼？",["3支車窗擊破器","3支滅火器","3個逃生出口","3條安全帶"],1],
+["需要破窗逃生時，車窗擊破器應該敲哪裡？",["車窗正中央","車窗上緣中間","車窗下緣中間","車窗的4個角落"],4],
+["口訣「12345」的「5」代表什麼？",["5支滅火器","5支車窗擊破器","5個逃生出口","5條安全帶"],3],
+["下列哪一個<b>不是</b>遊覽車的5個逃生出口之一？",["前門","行李艙門","司機門","後門"],2],
+["上了遊覽車以後，最先應該做哪件事？",["搶坐最後一排","拿出零食來吃","看清楚逃生出口在哪裡，並繫好安全帶","打開車窗吹風"],3],
+["遊覽車行駛時，安全帶應該怎麼繫？",["上高速公路才繫","從上車到下車全程繫好","想睡覺時解開","只有坐前排的人要繫"],2],
+["五大守則「熟悉路權，遵守法規」是什麼意思？",["依照標誌、標線、號誌通行，並尊重別人的通行權","車多時才需要遵守","走路的人想怎麼走就怎麼走","只有開車的人要遵守"],1],
+["行人號誌是紅燈時，應該怎麼做？",["沒有車就可以過","用跑的比較快","跟著別人一起闖過去","停在人行道上等綠燈"],4],
+["五大守則「我看得見您，您看得見我」提醒我們什麼？",["只要自己看得到車就好","只要車子看得到我就好","天黑時不用特別注意","確認自己看得到別人，別人也看得到自己"],4],
+["從兩輛停著的車子中間突然跑出來，最違反哪一條守則？",["我看得見您，您看得見我","感恩鼓勵","車頭朝外停車","乘客責任"],1],
+["依照「謹守安全空間」，騎腳踏車時應該怎麼做？",["緊緊跟在前車後面","和前車保持距離，留下煞車的空間","在車子之間鑽來鑽去","雙手放開騎"],2],
+["下列哪一個行為符合「養成利他用路觀」？",["腳踏車停在人行道中間","在騎樓追逐奔跑","腳踏車停在規定的位置，不擋到別人","占用無障礙坡道"],3],
+["依照「防衛兼顧的安全用路行為」，綠燈過馬路時應該怎麼做？",["綠燈一亮就立刻衝出去","邊走邊滑手機","閉著眼睛走","仍然左右看，注意轉彎的車輛"],4],
+["下列哪一個<b>不是</b>「車頭朝外停車」的好處？",["避免倒車時撞到行人","緊急狀況可以迅速離開","電動車方便充電","車子比較不容易髒"],4],
+["搭家人開的車時，乘客的責任是什麼？",["叫駕駛開快一點","不吵鬧，協助駕駛保持清醒專心","一直找駕駛聊天","在車上爬來爬去"],2],
+["下計程車時對司機說「謝謝」，是五大運動中的哪一項？",["感恩鼓勵","乘客責任","車頭朝外停車","公平正義與人性"],1],
+["對禮讓行人的駕駛揮手、點頭致謝，是五大運動中的哪一項？",["乘客責任","感恩鼓勵","感謝與感動","車頭朝外停車"],3],
+["在路口主動保護長者和婦孺安全過馬路，是五大運動中的哪一項？",["感謝與感動","乘客責任","車頭朝外停車","公平正義與人性"],4]],
+high:[
+["關於遊覽車安全口訣「12345」，下列哪一組對應正確？",["1支滅火器、2條安全帶","2支滅火器、3支車窗擊破器","3個逃生出口、4支擊破器","4條安全帶、5支滅火器"],2],
+["關於遊覽車上的滅火器，下列敘述何者正確？",["車上有就好，不用管期限","兩支都放在司機座位旁","車內前後各配置1支，且功能與時效正常","有車窗擊破器就不需要滅火器"],3],
+["關於破窗逃生，下列敘述何者<b>錯誤</b>？",["要使用車窗擊破器","應敲擊車窗的4個角落","敲車窗正中央最容易敲破","強化玻璃才敲得破"],3],
+["關於車窗玻璃，下列敘述何者正確？",["膠合玻璃最容易敲破","強化玻璃可以敲破，膠合玻璃不易敲開","兩種玻璃都一敲就破","兩種玻璃都敲不破"],2],
+["下列哪一組完全符合遊覽車的5個逃生出口？",["前門、後門、司機門、左後方逃生窗、車頂逃生天窗","前門、後門、司機門、行李艙門、車頂逃生天窗","前門、後門、駕駛座車窗、行李艙門、車頂逃生天窗","前門、後門、左側車窗、右側車窗、行李艙門"],1],
+["搭乘遊覽車前的安全檢查，下列哪一項<b>不屬於</b>「12345」口訣的重點？",["安全帶","滅火器","冷氣溫度","逃生出口開啟順暢無阻"],3],
+["校外教學時，同學說：「路程很短，不用繫安全帶啦！」你應該怎麼做？",["同意他的說法","不理他","提醒他乘車時務必繫好安全帶，這是口訣的第1項","也跟著解開安全帶"],3],
+["五大守則「熟悉路權，遵守法規」的正確解釋是什麼？",["誰先到路口誰先走","車子越大越有優先權","了解並尊重各種用路人的優先通行權，依照標誌、標線及號誌通行","趕時間的時候可以不用遵守"],3],
+["轉彎時確認行人有看到自己、清晨起霧時打開車燈，最符合哪一條守則？",["謹守安全空間","我看得見您，您看得見我","養成利他用路觀","熟悉路權，遵守法規"],2],
+["「不作沒有絕對安全把握之交通行為，隨時保留緩衝與煞車距離」，屬於哪一條守則？",["熟悉路權，遵守法規","養成利他用路觀","防衛兼顧的安全用路行為","謹守安全空間"],4],
+["「不作妨礙他人安全與方便之交通行為」，屬於哪一條守則？",["養成利他用路觀","謹守安全空間","我看得見您，您看得見我","熟悉路權，遵守法規"],1],
+["「不作事故的製造者，也不成為無辜的事故受害者」，屬於哪一條守則？",["養成利他用路觀","防衛兼顧的安全用路行為","謹守安全空間","熟悉路權，遵守法規"],2],
+["小傑走到路口時是綠燈，但看到一輛機車快速駛來、好像要闖紅燈，於是先停下等它通過。這最符合哪一條守則？",["熟悉路權，遵守法規","養成利他用路觀","防衛兼顧的安全用路行為","感恩鼓勵"],3],
+["有人把腳踏車停在無障礙坡道上，讓坐輪椅的人無法通過。這違反了哪一條守則？",["我看得見您，您看得見我","養成利他用路觀","謹守安全空間","防衛兼顧的安全用路行為"],2],
+["關於「車頭朝外停車」的好處，下列敘述何者最完整？",["只是比較好看","只對電動車有用","避免倒車撞到行人、緊急時方便迅速離開，電動車也方便充電","停車場可以停比較多台車"],3],
+["五大運動提倡「乘客責任」，主要原因是什麼？",["讓車子開得比較快","駕駛人是否清醒專心，關係著全車人的生命安危","乘客要代替駕駛人開車","只有搭遊覽車才需要"],2],
+["下列哪一項<b>不屬於</b>交通安全五大運動？",["車頭朝外停車","感恩鼓勵","乘客責任","謹守安全空間"],4],
+["下列哪一項屬於交通安全「五大守則」，而不是「五大運動」？",["養成利他用路觀","感謝與感動","公平正義與人性","車頭朝外停車"],1],
+["下列有關五大運動的配對，哪一項正確？",["下車向司機說謝謝——乘客責任","對禮讓行人的駕駛揮手點頭致謝——感謝與感動","保護長者及婦孺過馬路——感恩鼓勵","協助駕駛保持清醒專心——公平正義與人性"],2],
+["校外教學搭遊覽車，下列哪一個做法最完整？",["上車就睡覺，什麼都不用管","搶坐前排，一路和司機聊天","只繫好安全帶，其他都不管","上車確認逃生出口並繫好安全帶，車上不吵鬧讓司機專心，下車向司機道謝"],4]]
+};
+const GN={low:"低年級",mid:"中年級",high:"高年級"};
+const $=id=>document.getElementById(id);
+let diceSum=0;
+let g="low",n=10,list=[],i=0,score=0,streak=0,maxS=0,right=0,wrong=[],sound=true,ac=null;
+
+const shuf=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function showBest(){const b=store.get("tsg-best-"+g);$("best").textContent=b?`${GN[g]}最高分：${b} 分`:""}
+function beep(ok){if(!sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const notes=ok?[660,880]:[300,220];notes.forEach((f,k)=>{const o=ac.createOscillator(),v=ac.createGain();o.type=ok?"triangle":"square";o.frequency.value=f;v.gain.setValueAtTime(.12,ac.currentTime+k*.12);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+k*.12+.18);o.connect(v).connect(ac.destination);o.start(ac.currentTime+k*.12);o.stop(ac.currentTime+k*.12+.2)})}catch(e){}}
+function show(id){["home","play","end","mono","mres"].forEach(s=>$(s).classList.toggle("hide",s!==id));window.scrollTo(0,0)}
+
+function pickGroup(el,attr,cb){el.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;el.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));cb(b.dataset[attr])})}
+pickGroup($("grades"),"g",v=>{g=v;showBest()});
+pickGroup($("counts"),"n",v=>{n=+v});
+
+function start(items){
+  list=items.map(([q,o,a])=>{const opts=shuf(o.map((t,k)=>({t,c:k===a-1})));return{q,opts}});
+  i=0;score=0;streak=0;diceSum=0;maxS=0;right=0;wrong=[];
+  $("qc").classList.toggle("big",g==="low");
+  $("dots").innerHTML=list.map(()=>"<i></i>").join("");
+  show("play");render();
+}
+function render(){
+  const it=list[i];
+  $("pg").textContent=`${GN[g]}・第 ${i+1} / ${list.length} 題`;
+  $("sc").textContent=score;$("st").textContent=streak;
+  $("qn").textContent=`第 ${i+1} 題`;
+  $("qt").innerHTML=it.q;
+  const short=it.opts.every(o=>o.t.length<=12);
+  $("op").className="opts"+(short&&it.opts.length===4?" two":"");
+  $("op").innerHTML=it.opts.map((o,k)=>`<button data-k="${k}"><em>${k+1}</em><span>${o.t}</span></button>`).join("");
+  $("fb").classList.add("hide");$("dz").classList.add("hide");$("next").classList.remove("hide");
+  moveBus();
+}
+function moveBus(){const t=$("mini").parentElement;const w=t.clientWidth-80;$("mini").style.left=(6+w*(i/list.length))+"px"}
+$("op").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b||b.disabled)return;
+  const it=list[i],k=+b.dataset.k,ok=it.opts[k].c;
+  const btns=[...$("op").children];
+  btns.forEach((x,j)=>{x.disabled=true;if(it.opts[j].c)x.classList.add("ok");else if(j!==k)x.classList.add("dim")});
+  const dot=$("dots").children[i];
+  let msg;
+  if(ok){streak++;right++;maxS=Math.max(maxS,streak);score+=10;dot.className="y";
+    const nd=streak>=3?2:1;
+    msg=nd===2?`答對了！加 10 分。連對 ${streak} 題，可以擲兩顆骰子！`:"答對了！加 10 分，擲骰子拿加分！";
+    popUp("+10");setDice(nd)}
+  else{streak=0;b.classList.add("bad");dot.className="n";const c=it.opts.find(o=>o.c).t;wrong.push({q:it.q,a:c,m:it.opts[k].t,src:it.src});
+    msg=`再想想！正確答案是：${c}`}
+  beep(ok);
+  $("sc").textContent=score;$("st").textContent=streak;
+  $("fb").className="fb "+(ok?"y":"n");$("fbt").textContent=msg;
+  $("next").textContent=i===list.length-1?"看結果":"下一題";
+  $("fb").classList.remove("hide");
+  $("next").classList.toggle("hide",ok);
+  (ok?$("roll"):$("next")).focus({preventScroll:true});
+  $("fb").scrollIntoView({behavior:"smooth",block:"nearest"});
+});
+const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+function face(el,v){el.className="die"+(v===1?" one":"")+(el.dataset.spin?" spin":"");el.innerHTML=[...Array(9)].map((_,k)=>`<i class="${PIPS[v].includes(k)?"p":""}"></i>`).join("")}
+function setDice(nd){
+  $("dz").innerHTML=`<button class="roll" id="roll">擲骰子</button>`+[...Array(nd)].map(()=>`<div class="die"></div>`).join("");
+  $("dz").querySelectorAll(".die").forEach(d=>face(d,6));
+  $("dz").classList.remove("hide");
+  $("roll").addEventListener("click",roll);
+}
+function tick(){if(!sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=900+Math.random()*300;v.gain.setValueAtTime(.06,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.05);o.connect(v).connect(ac.destination);o.start();o.stop(ac.currentTime+.06)}catch(e){}}
+function roll(){
+  const b=$("roll");b.disabled=true;b.textContent="骰子轉動中…";
+  const dice=[...$("dz").querySelectorAll(".die")];
+  const still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  dice.forEach(d=>d.dataset.spin=still?"":"1");
+  let t=0;const iv=setInterval(()=>{dice.forEach(d=>face(d,1+Math.floor(Math.random()*6)));tick();if(++t>=10){clearInterval(iv);done()}},still?20:80);
+  function done(){
+    const vals=dice.map(()=>1+Math.floor(Math.random()*6));
+    dice.forEach((d,k)=>{delete d.dataset.spin;face(d,vals[k])});
+    const sum=vals.reduce((a,c)=>a+c,0);score+=sum;diceSum+=sum;
+    $("sc").textContent=score;popUp("+"+sum);beep(true);
+    b.textContent=vals.length>1?`擲出 ${vals.join(" + ")} = ${sum} 點`:`擲出 ${sum} 點`;
+    $("fbt").textContent=`骰子加 ${sum} 分！`;
+    $("next").classList.remove("hide");$("next").focus({preventScroll:true});
+  }
+}
+function popUp(t){const p=document.createElement("div");p.className="pop";p.textContent=t;document.body.appendChild(p);setTimeout(()=>p.remove(),850)}
+$("next").addEventListener("click",()=>{i++;if(i<list.length)render();else finish()});
+
+function star(on){return `<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.5 7.1.7-5.3 4.8 1.5 7-6.2-3.6L5.8 21l1.5-7L2 9.2l7.1-.7z" fill="${on?"#ffc300":"#d6d2c4"}" stroke="#1d1b16" stroke-width="1.5" stroke-linejoin="round"/></svg>`}
+function finish(){
+  $("mini").style.left=($("mini").parentElement.clientWidth-74)+"px";
+  const p=right/list.length,s=p>=.9?3:p>=.7?2:p>=.4?1:0;
+  $("rt").textContent=["再挑戰一次吧！","不錯喔，繼續加油！","很棒！快要滿分了！","交通安全小達人！"][s];
+  $("stars").innerHTML=[0,1,2].map(k=>star(k<s)).join("");
+  $("rs").textContent=score;$("rc").textContent=`${right}/${list.length}`;$("rm").textContent=maxS;$("rd").textContent=diceSum;
+  const key="tsg-best-"+g,b=store.get(key)||0;if(score>b)store.set(key,score);
+  $("redo").classList.toggle("hide",!wrong.length);
+  $("rv").innerHTML=wrong.length?`<h3>錯題回顧</h3><ol>${wrong.map(w=>`<li>${w.q}<br><span class="x">你選：${w.m}</span><br><span class="a">正確答案：${w.a}</span></li>`).join("")}</ol>`:"<h3>全部答對，沒有錯題！</h3>";
+  $("rv").classList.remove("hide");
+  show("end");
+}
+const pool=()=>shuf(D[g]).slice(0,n);
+$("start").addEventListener("click",()=>{beep(true);start(pool())});
+$("again").addEventListener("click",()=>start(pool()));
+$("redo").addEventListener("click",()=>{const qs=wrong.map(w=>w.q);start(shuf(D[g].filter(d=>qs.includes(d[0]))))});
+$("home2").addEventListener("click",()=>{showBest();show("home")});
+$("quit").addEventListener("click",()=>{showBest();show("home")});
+function setSound(){sound=!sound;["snd","msnd"].forEach(id=>{$(id).textContent="音效 "+(sound?"開":"關")})}
+$("snd").addEventListener("click",setSound);$("msnd").addEventListener("click",setSound);
+new ResizeObserver(()=>{if(!$("play").classList.contains("hide"))moveBus()}).observe(document.body);
+/* ---- 交通大富翁 ---- */
+const FATE=[
+["過馬路走斑馬線，看清楚來車才通過。",100,0,0],
+["下公車時向司機說「謝謝」。",100,0,0],
+["對禮讓行人的駕駛點頭致謝。",100,0,0],
+["在路口陪長者安全過馬路。",150,0,0],
+["校外教學一上車，就先找好5個逃生出口。",200,0,0],
+["晚上穿反光衣物，駕駛遠遠就看見你。",0,2,0],
+["綠燈時仍左右看，避開了闖紅燈的機車。",0,2,0],
+["家人車頭朝外停車，出發時不用倒車。",0,1,0],
+["邊走邊滑手機，差點撞到路人。",-100,0,0],
+["坐車時大聲吵鬧，讓司機分心。",-100,0,0],
+["把腳踏車停在無障礙坡道上，擋住輪椅。",-150,0,0],
+["從兩輛停著的車子中間突然衝出來。",0,-2,0],
+["行人號誌紅燈還硬闖過馬路。",0,-3,0],
+["搭遊覽車沒有繫安全帶。",-100,-1,0]];
+const CHANCE=[
+["你主動提醒同學繫好安全帶。",200,0],
+["搭遊覽車前，你檢查滅火器有沒有過期。",150,0],
+["你記得車窗擊破器要敲車窗的4個角落。",150,0],
+["你幫大家找到車頂逃生天窗的位置。",150,0],
+["搭公車時讓座給老人家。",200,0],
+["晚上騎腳踏車打開車燈，讓別人看得見你。",150,0],
+["在路口等綠燈，不和同學推擠。",100,0],
+["把腳踏車停在規定位置，不擋到別人。",100,0],
+["下雨天撐傘走人行道，仍注意來車。",100,0],
+["過馬路時舉手，讓駕駛清楚看見你。",0,2],
+["騎腳踏車和前車保持安全距離。",0,1],
+["小綠人開始閃爍，你停在路邊等下一次綠燈。",0,2]];
+const ADV=[
+"全組一起大聲背出遊覽車安全口訣「12345」。",
+"派一人示範正確過馬路：停下、左右看、確認安全再通過。",
+"30 秒內說出遊覽車的5個逃生出口。",
+"派一人示範：車窗擊破器要敲車窗的哪4個位置？",
+"說出交通安全五大運動中的任三項。",
+"演一段情境：下公車時向司機道謝。",
+"演一段情境：下車開門前，先回頭看後方來車。",
+"演一段情境：當個負責任的乘客，讓司機專心開車。"];
+let M=null,tc=6,adjK=-1,endArm=0;
+const TN=k=>M.teams[k].n;
+const Act=()=>M.teams[M.act];
+const mSave=()=>store.set("tsg-mono",M);
+const stage=h=>{$("stage").innerHTML=h};
+function draw(key,len){if(!M[key]||!M[key].length)M[key]=shuf([...Array(len).keys()]);const v=M[key].pop();return v<len?v:draw(key,len)}
+function nextQ(){const [q,o,a]=D[M.g][draw("qp",D[M.g].length)];return{q,opts:shuf(o.map((t,k)=>({t,c:k===a-1})))}}
+function resumeBtn(){$("mresume").classList.toggle("hide",!store.get("tsg-mono"))}
+function pairFor(r){const n=M.teams.length;return[(2*r)%n,(2*r+1)%n]}
+$("tminus").addEventListener("click",()=>{tc=Math.max(2,tc-1);$("tcount").textContent=tc});
+$("tplus").addEventListener("click",()=>{tc=Math.min(11,tc+1);$("tcount").textContent=tc});
+$("mstart").addEventListener("click",()=>{M={g,teams:[...Array(tc)].map((_,k)=>({n:`第${k+1}組`,s:0})),r:0,pair:[0,1],act:-1};mSave();mOpen()});
+$("mresume").addEventListener("click",()=>{M=store.get("tsg-mono");if(M&&M.pair)mOpen()});
+function mOpen(){$("mg").textContent=`交通大富翁・${GN[M.g]}`;endArm=0;adjK=-1;$("mend").textContent="結束遊戲";show("mono");mRound()}
+function mBoard(){
+  const[a,b]=M.pair;
+  $("teams").innerHTML=M.teams.map((t,k)=>`<button class="tm${k===a?" pa":k===b?" pb":""}${k===M.act?" on":""}" data-k="${k}"><b>${t.n}</b><span>${t.s}</span>${k===a||k===b?"<em>對戰</em>":""}</button>`).join("");
+  if(adjK>=0)$("adj").innerHTML=`<span>${TN(adjK)} 調整分數：</span><button data-d="-50">－50</button><button data-d="50">＋50</button><button data-d="0">完成</button>`;
+  $("adj").classList.toggle("hide",adjK<0);
+}
+$("teams").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const k=+b.dataset.k;adjK=adjK===k?-1:k;mBoard()});
+$("adj").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=+b.dataset.d;if(!d)adjK=-1;else M.teams[adjK].s=Math.max(0,M.teams[adjK].s+d);mSave();mBoard()});
+const chipsFor=(act,sel)=>M.teams.map((t,k)=>`<button class="${k===sel?"on":""}" data-act="${act}" data-k="${k}">${t.n}</button>`).join("");
+function mRound(){
+  M.act=-1;M.q=null;mSave();mBoard();const[a,b]=M.pair;
+  stage(`<p class="hint">第 ${M.r+1} 回合</p><div class="who"><span class="ca">${TN(a)}</span> VS <span class="cb">${TN(b)}</span></div>
+  <p class="big">老師出題後，點選由哪一組先答；答錯就換另一組。答對的組才能擲骰子！</p>
+  <button class="go red" data-act="ask">出題</button>
+  <details class="rules pick2"><summary>調整這回合的對戰組（點兩組）</summary><div class="vs">${M.teams.map((t,k)=>`<button class="${k===a||k===b?"on":""}" data-act="pick" data-k="${k}">${t.n}</button>`).join("")}</div></details>`);
+}
+const qHTML=(q,click)=>`<div class="qt">${q.q}</div><div class="opts">${q.opts.map((o,k)=>`<button data-act="ans" data-k="${k}"${click?"":" disabled"}><em>${k+1}</em><span>${o.t}</span></button>`).join("")}</div>`;
+function bar(ok,msg,btn,act){
+  $("stage").insertAdjacentHTML("beforeend",`<div class="fb ${ok?"y":"n"}"><span>${msg}</span><button class="${act==="toroll"?"red":""}" data-act="${act}">${btn}</button></div>`);
+  $("stage").querySelector(".fb").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function result(ok,msg){mSave();mBoard();bar(ok,msg,"下一回合","next")}
+function reveal(){[...$("stage").querySelectorAll(".opts button")].forEach((b,k)=>{b.disabled=true;if(M.q.q.opts[k].c)b.classList.add("ok");else if(!b.classList.contains("bad"))b.classList.add("dim")})}
+const pkPanels=()=>M.pair.map((t,i)=>`<div class="pkc ${i?"b":"a"}"><b>${TN(t)}</b>${M.pkc[i]==null?`<div class="nums3">${M.q.q.opts.map((o,k)=>`<button data-act="pkpick" data-i="${i}" data-k="${k}">${k+1}</button>`).join("")}</div>`:`<p>已選好</p><button data-act="pkre" data-i="${i}">重選</button>`}</div>`).join("");
+function rollStage(){mBoard();stage(`<div class="who">${Act().n} 擲骰子</div><div class="die" id="md"></div><button class="go red" data-act="roll">擲骰子</button>`);face($("md"),6)}
+function mRoll(btn){
+  btn.disabled=true;btn.textContent="骰子轉動中…";const d=$("md"),still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  d.dataset.spin=still?"":"1";let t=0;
+  const iv=setInterval(()=>{face(d,1+Math.floor(Math.random()*6));tick();if(++t>=12){clearInterval(iv);delete d.dataset.spin;mLand(1+Math.floor(Math.random()*6))}},still?20:80);
+}
+function mLand(v){
+  beep(true);
+  stage(`<div class="who">${Act().n} 擲出 ${v} 點</div><div class="die" id="md"></div><p class="big">在地墊上往前走 ${v} 格，停在哪一格？</p>
+  <div class="sqs"><button class="sq num" data-act="sq" data-t="chance">機會</button><button class="sq adv" data-act="sq" data-t="adv">超級<br>大冒險</button><button class="sq pk" data-act="sq" data-t="pk">PK<br>大挑戰</button><button class="sq fate" data-act="sq" data-t="fate">命運</button></div>
+`);
+  face($("md"),v);
+}
+$("stage").addEventListener("click",e=>{
+  const b=e.target.closest("[data-act]");if(!b||b.disabled)return;const a=b.dataset.act;const[pa,pb]=M.pair;
+  if(a==="pick"){const k=+b.dataset.k;if(!M.pair.includes(k))M.pair=[M.pair[1],k];mRound();$("stage").querySelector(".pick2").open=true}
+  else if(a==="ask"){M.q={q:nextQ()};M.act=-1;M.first=-1;mSave();mBoard();
+    stage(`<div class="who" id="qwho">誰先答？</div><div class="judge" id="whob"><button class="ja" data-act="who" data-k="${pa}">${TN(pa)} 先答</button><button class="jb" data-act="who" data-k="${pb}">${TN(pb)} 先答</button></div><p class="hint" id="qhint">老師唸題後，點選先舉手的組</p>`+qHTML(M.q.q,false))}
+  else if(a==="who"){const k=+b.dataset.k;M.act=k;M.first=k;mSave();mBoard();$("whob").remove();
+    $("qwho").textContent=`${TN(k)} 作答`;$("qhint").textContent=`答對就可以擲骰子，答錯換 ${TN(k===pa?pb:pa)} 作答`;
+    $("stage").querySelectorAll(".opts button").forEach(x=>x.disabled=false)}
+  else if(a==="ans"){const k=+b.dataset.k,ok=M.q.q.opts[k].c;beep(ok);
+    if(ok){reveal();popUp("答對！");mSave();mBoard();bar(true,`答對了！${Act().n} 可以擲骰子`,"擲骰子","toroll")}
+    else{b.classList.add("bad");b.disabled=true;
+      if(M.act===M.first){const o=M.act===pa?pb:pa;M.act=o;mSave();mBoard();$("qwho").textContent=`換 ${TN(o)} 作答`;$("qhint").textContent=`${TN(M.first)} 答錯了，${TN(o)} 答對就能擲骰子`}
+      else{M.act=-1;reveal();result(false,`兩組都答錯，正確答案是：${M.q.q.opts.find(o=>o.c).t}`)}}}
+  else if(a==="toroll")rollStage();
+  else if(a==="roll")mRoll(b);
+  else if(a==="sq"){const t=b.dataset.t,me=M.act,op=me===pa?pb:pa;
+    if(t==="chance"){const [txt,p,mv]=CHANCE[draw("cp",CHANCE.length)];
+      const eff=[p?`加 ${p} 分`:"",mv?`棋子前進 ${mv} 格`:""].filter(Boolean).join("，");
+      Act().s+=p;if(p)popUp("+"+p);beep(true);
+      stage(`<div class="who">${TN(me)}</div><div class="card chance"><small>機會</small><p>${txt}</p><div class="eff">${eff}</div></div>${mv?`<p class="hint">移動後不執行新格子的指示</p>`:""}`);
+      result(true,`${TN(me)}：${eff}`)}
+    else if(t==="adv"){const c=ADV[draw("ap",ADV.length)];
+      stage(`<div class="who">${TN(me)}</div><div class="card adv"><small>超級大冒險</small><p>${c}</p></div><p class="hint">全組完成任務得 200 分</p><div class="judge"><button class="jy" data-act="adv" data-v="1">任務成功</button><button data-act="adv" data-v="0">任務失敗</button></div>`)}
+    else if(t==="pk"){M.q={q:nextQ()};M.pkc=[null,null];mSave();
+      stage(`<div class="who">PK：<span class="ca">${TN(pa)}</span> VS <span class="cb">${TN(pb)}</span></div><p class="hint">兩組各自選好答案的號碼，再按「公布答案」。答對的組得 200 分</p>`+qHTML(M.q.q,false)+`<div class="pkp" id="pkp">${pkPanels()}</div><div class="judge"><button class="go red" data-act="pkshow" id="pkshow" disabled>公布答案</button></div>`)}
+    else{const [txt,p,mv]=FATE[draw("fp",FATE.length)];
+      const eff=[p>0?`加 ${p} 分`:p<0?`扣 ${-p} 分`:"",mv>0?`棋子前進 ${mv} 格`:mv<0?`棋子後退 ${-mv} 格`:""].filter(Boolean).join("，");
+      Act().s=Math.max(0,Act().s+p);beep(p>0||mv>0);
+      stage(`<div class="who">${TN(me)}</div><div class="card fate"><small>命運</small><p>${txt}</p><div class="eff">${eff}</div></div>${mv?`<p class="hint">移動後不執行新格子的指示</p>`:""}`);
+      result(p>0||mv>0,`${TN(me)}：${eff}`)}}
+  else if(a==="num"){const v=+b.dataset.v;Act().s+=v;popUp("+"+v);beep(true);
+    stage(`<div class="who">${Act().n}</div><div class="card" style="background:#ffd800;color:#1d1b16"><small>數字格</small><p>得到 ${v} 分！</p></div>`);result(true,`${Act().n} 得 ${v} 分`)}
+  else if(a==="pkpick"||a==="pkre"){const i=+b.dataset.i;M.pkc[i]=a==="pkpick"?+b.dataset.k:null;if(a==="pkpick")tick();
+    $("pkp").innerHTML=pkPanels();$("pkshow").disabled=M.pkc.includes(null)}
+  else if(a==="pkshow"){reveal();b.remove();const ok=M.pkc.map(c=>M.q.q.opts[c].c);
+    $("pkp").innerHTML=[pa,pb].map((t,i)=>`<div class="pkc ${i?"b":"a"}"><b>${TN(t)}</b><p>選 ${M.pkc[i]+1}：${M.q.q.opts[M.pkc[i]].t}</p><p class="${ok[i]?"y":"n"}">${ok[i]?"答對":"答錯"}</p></div>`).join("");
+    if(ok[0]&&ok[1]){beep(true);$("stage").insertAdjacentHTML("beforeend",`<p class="big">兩組都答對！請老師決定得分：</p><div class="judge"><button class="ja" data-act="pkwin" data-k="${pa}">${TN(pa)} 得 200 分</button><button class="jb" data-act="pkwin" data-k="${pb}">${TN(pb)} 得 200 分</button><button class="jy" data-act="pkboth">兩組各得 200 分</button></div>`)}
+    else if(ok[0]||ok[1]){const k=ok[0]?pa:pb;M.teams[k].s+=200;popUp("+200");beep(true);result(true,`${TN(k)} 答對，贏得 PK，得 200 分！`)}
+    else{beep(false);result(false,`兩組都答錯，正確答案是：${M.q.q.opts.find(o=>o.c).t}`)}}
+  else if(a==="pkboth"){$("stage").querySelectorAll(".judge button").forEach(x=>x.disabled=true);M.teams[pa].s+=200;M.teams[pb].s+=200;popUp("+200");beep(true);result(true,`${TN(pa)} 和 ${TN(pb)} 各得 200 分！`)}
+  else if(a==="pkwin"){const k=+b.dataset.k;reveal();$("stage").querySelectorAll(".judge button").forEach(x=>x.disabled=true);
+    if(k>=0){M.teams[k].s+=200;popUp("+200")}beep(k>=0);
+    result(k>=0,k>=0?`${TN(k)} 贏得 PK，得 200 分！`:`兩組都沒答對，正確答案是：${M.q.q.opts.find(o=>o.c).t}`)}
+  else if(a==="adv"){const ok=b.dataset.v==="1";$("stage").querySelectorAll(".judge button").forEach(x=>x.disabled=true);
+    if(ok){Act().s+=200;popUp("+200")}beep(ok);result(ok,ok?`任務成功！${Act().n} 得 200 分`:"任務失敗，下次加油！")}
+  else if(a==="next"){M.r++;M.pair=pairFor(M.r);mRound();window.scrollTo(0,0)}
+});
+$("mhome").addEventListener("click",()=>{resumeBtn();show("home")});
+$("mend").addEventListener("click",()=>{
+  if(!endArm){endArm=1;$("mend").textContent="再按一次結束";setTimeout(()=>{endArm=0;$("mend").textContent="結束遊戲"},3000);return}
+  const s=[...M.teams].sort((x,y)=>y.s-x.s);let rk=0;
+  $("rank").innerHTML=s.map((t,k)=>{if(k===0||t.s<s[k-1].s)rk=k+1;return `<div class="${rk===1?"p1":""}"><b>${rk}</b><span>${t.n}</span><strong>${t.s} 分</strong></div>`}).join("");
+  try{localStorage.removeItem("tsg-mono")}catch(e){}
+  show("mres");
+});
+$("mback").addEventListener("click",()=>{resumeBtn();show("home")});
+resumeBtn();
+showBest();
+}
+</script>
+</body>
+</html>
